@@ -2,8 +2,19 @@
 name = "sharepoint-request-uploader"
 version = "0.1.0"
 edition = "2021"
+description = "A small cli to upload files to a SharePoint file request"
+license = "MIT"
+repository = "https://github.com/VirtCode/sharepoint-request-uploader"
+readme = "README.md"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[package.metadata.deb]
+maintainer = "VirtCode and contributors"
+copyright = "VirtCode and contributors"
+license-file = ["LICENSE.txt", "0"]
+extended-description = "A small CLI tool to upload a file directly to a SharePoint 'Request files' link from the terminal."
+depends = "$auto"
 
 [dependencies]
 reqwest = { version = "0.13.4", features = ["json", "blocking"] }

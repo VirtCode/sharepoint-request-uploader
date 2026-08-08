@@ -1,0 +1,29 @@
+name: Release
+
+on:
+    push:
+        tags:
+            - "v*"
+
+permissions: {}
+
+jobs:
+    deb:
+        name: Build .deb and attach to release
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write # create the release and upload the .deb
+        steps:
+            - uses: actions/checkout@v7
+            - name: Install Rust toolchain
+              uses: dtolnay/rust-toolchain@stable
+            - name: Cache cargo artifacts
+              uses: Swatinem/rust-cache@v2
+            - name: Build .deb
+              run: |
+                  cargo install cargo-deb
+                  cargo deb --locked
+            - name: Attach .deb to release
+              uses: softprops/action-gh-release@v3
+              with:
+                  files: target/debian/*.deb
