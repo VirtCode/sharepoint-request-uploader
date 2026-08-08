@@ -52,7 +52,9 @@ sharepoint-request-uploader --name "Marcel D'Avis" --filename "file-from-marcel.
 ```
 
 ## Installation
-To install and use this cli, you need to compile it from source. Technically, it should be able to compile on every platform, since it does not use any platform specific things. Note however, that I have only tested it on Linux.
+To install and use this cli, you can download a pre-built `.deb` package from the release artifacts.
+
+If you are on another distro, you'll need to compile it from source. Technically, it should be able to compile on every platform, since it does not use any platform specific things. Note however, that I have only tested it on Linux.
 
 To install it on Linux, make sure that you have a rust toolchain and the cargo build system installed correctly. Then, clone this repository:
 ```shell
