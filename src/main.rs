@@ -76,7 +76,7 @@ fn upload(url: &str, filename: &str, given_name: &str, family_name: &str, file: 
 
 
     // Obtain single use token
-    let response = client.post("https://api.badgerp.svc.ms/v1.0/token")
+    let response = client.post("https://api-badgerp.svc.ms/v1.0/token")
         .json(&HashMap::from([("appid", "FileRequestAnonymousUserSignInOnODB")]))
         .send().context("failed to obtain single use token endpoint")?;
     let token = response.json::<HashMap<String, String>>()?.get("token").context("single use token request did not contain anonymous token")?.clone();
@@ -89,7 +89,7 @@ fn upload(url: &str, filename: &str, given_name: &str, family_name: &str, file: 
 
 
     // Upgrade token with temporary username
-    let response = client.post("https://api.badgerp.svc.ms/v1.0/tokenexchange")
+    let response = client.post("https://api-badgerp.svc.ms/v1.0/tokenexchange")
         .header("Authorization", format!("badger {token}"))
         .json(&HashMap::from([("givenName", given_name), ("familyName", family_name)]))
         .send().context("failed to upgrade temporary token with name")?;
