@@ -2,6 +2,7 @@
 name = "sharepoint-request-uploader"
 version = "0.2.0"
 edition = "2021"
+rust-version = "1.88"
 description = "A cli tool to submit files to SharePoint file requests"
 license = "MIT"
 repository = "https://github.com/VirtCode/sharepoint-request-uploader"
