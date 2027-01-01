@@ -2,6 +2,7 @@
 name = "sharepoint-request-uploader"
 version = "0.2.0"
 edition = "2021"
+rust-version = "1.88"
 description = "A cli tool to submit files to SharePoint file requests"
 license = "MIT"
 repository = "https://github.com/VirtCode/sharepoint-request-uploader"
@@ -17,7 +18,7 @@ extended-description = "A very small cli tool with which you can upload a file f
 depends = "$auto"
 
 [dependencies]
-reqwest = { version = "0.13.4", features = ["json", "blocking"] }
-clap = { version = "4.6.6", features = ["derive"] }
-anyhow = "1.0.104"
-regex = "1.13.1"
+reqwest = { version = "0.13.6", features = ["json", "blocking"] }
+clap = { version = "4.6.10", features = ["derive"] }
+anyhow = "1.0.106"
+regex = "1.13.2"

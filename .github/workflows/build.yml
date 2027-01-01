@@ -1,0 +1,99 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  # Must match rust-version in Cargo.toml so CI builds and tests the MSRV.
+  RUST_VERSION: "1.88"
+
+jobs:
+  build:
+    name: Build, test and package
+    # Build inside Debian trixie so the .deb's libc6 floor is the one
+    # Debian trixie ships, not whatever the current ubuntu-latest image has.
+    runs-on: ubuntu-24.04
+    container:
+      image: rust:trixie
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      deb-artifact-id: ${{ steps.upload-deb.outputs.artifact-id }}
+    steps:
+      # actions/checkout needs git; the full trixie image ships it, but keep
+      # this explicit so a future slim image cannot silently fall back to a
+      # tarball without .git.
+      - name: Install git (so checkout does a real clone)
+        run: |
+          command -v git >/dev/null || { apt-get update && apt-get install -y --no-install-recommends git ca-certificates; }
+      - uses: actions/checkout@v7
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          shared-key: linux-x64
+
+      - name: Build
+        run: cargo build --locked --all-targets
+        env:
+          CARGO_INCREMENTAL: "0"
+      - name: Run tests
+        run: cargo test --locked --all-targets --no-fail-fast
+        env:
+          CARGO_INCREMENTAL: "0"
+
+      - name: Install cargo-deb
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb@3.2.0
+      - name: Build .deb package (smoke-test only)
+        run: |
+          cargo deb --locked
+          ls -la target/debian/
+      - name: Upload .deb package
+        id: upload-deb
+        uses: actions/upload-artifact@v7
+        with:
+          name: sharepoint-request-uploader-deb-${{ github.sha }}
+          path: target/debian/*.deb
+          retention-days: 5
+
+  integration:
+    name: Integration test (debian:trixie-slim)
+    # Deliberately not containerised: this job needs docker to install the
+    # .deb into a clean trixie, and docker is unavailable inside a container
+    # job. The runner only runs the test; it does not decide package metadata.
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.deb-artifact-id }}
+          merge-multiple: true
+      - name: Install .deb and run package autotest
+        run: |
+          docker run --rm \
+            -v "$PWD:/debs:ro" \
+            debian:trixie-slim \
+            sh -c "set -eux; \
+              apt-get update; \
+              apt-get install -y --no-install-recommends /debs/sharepoint-request-uploader_*.deb; \
+              dpkg -S /usr/bin/sharepoint-request-uploader | grep -q '^sharepoint-request-uploader:'; \
+              sharepoint-request-uploader --version | grep -q '^sharepoint-request-uploader '; \
+              sharepoint-request-uploader --help >/dev/null; \
+              dpkg --audit; \
+              apt-get check"
