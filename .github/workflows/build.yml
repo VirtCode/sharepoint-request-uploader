@@ -13,7 +13,8 @@ permissions:
   contents: read
 
 env:
-  RUST_VERSION: "1.95.0"
+  # Must match rust-version in Cargo.toml so CI builds and tests the MSRV.
+  RUST_VERSION: "1.88"
 
 jobs:
   build:
